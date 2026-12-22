@@ -1,0 +1,127 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오사카 가족여행 동선 지도</title>
+<style>
+body{margin:0;background:#1b1b1d;color:#eee;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+h1{font-size:24px;font-weight:600;margin:18px 20px 12px}
+#wrap{position:relative;margin:0 20px 20px;border-radius:14px;overflow:hidden;height:calc(100vh - 90px);min-height:480px}
+#map{position:absolute;inset:0;background:#0f1622}
+#sel{position:absolute;z-index:1000;top:12px;left:12px;background:#22252b;color:#eee;border:1px solid #3a3f48;border-radius:22px;padding:9px 16px;font-size:14px}
+#legend{position:absolute;z-index:1000;bottom:22px;left:12px;background:rgba(24,26,31,.9);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.7;max-width:60%}
+#src{position:absolute;z-index:1000;top:14px;right:56px;font-size:11px;color:#aaa;background:rgba(24,26,31,.8);padding:3px 8px;border-radius:8px}
+.pin{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pin .ic{position:relative;width:34px;height:34px;border-radius:50%;background:#2a2d33;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:17px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pin .no{position:absolute;top:-6px;right:-8px;background:var(--c);color:#111;border-radius:9px;font-size:10px;font-weight:700;padding:0 5px;font-family:sans-serif}
+.pin .lb{margin-top:3px;color:#fff;font-size:12px;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+.pin .lb.r{position:absolute;left:40px;top:8px}.pin .lb.l{position:absolute;right:40px;top:8px}
+.pop{font-size:13px;color:#222;line-height:1.5;max-width:240px}
+.pop .t{font-weight:700}.pop .d{color:#666;font-size:12px}
+.pop a{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;border-radius:14px;background:#1a73e8;color:#fff;text-decoration:none;font-size:12px}
+.pop a.s{background:#e8eaed;color:#1a73e8}
+</style></head><body>
+<h1>오사카 가족여행 동선 지도</h1>
+<div id="wrap"><div id="map"></div>
+<select id="sel"><option value="all">전체 일정</option><option value="1">Day 1 — 난바 도착</option><option value="2">Day 2 — 오사카성 + 우메다</option><option value="3">Day 3 — 온천 + 가이유칸</option><option value="4">Day 4 — 난바 쇼핑 + 귀국</option><option value="med">🚑 아기 진료</option></select>
+<div id="legend"><span style="color:#ff8a65">━━</span> Day 1 — 난바 도착<br><span style="color:#b388ff">━━</span> Day 2 — 오사카성 + 우메다<br><span style="color:#4dd0e1">━━</span> Day 3 — 온천 + 가이유칸<br><span style="color:#81c784">━━</span> Day 4 — 난바 쇼핑 + 귀국<br>✈️ 간사이공항은 남서쪽 약 40km — 지도를 축소하거나 Day 1·Day 4를 고르면 보여요</div>
+<div id="src"></div></div>
+<script>
+const DAYS={"1": {"name": "Day 1 — 난바 도착", "color": "#ff8a65", "pts": [["✈️", "간사이공항 T1", [34.43433, 135.2442], "도착 · 입국·짐 회수 → 라피트로 난바 (약 34분)", "r"], ["🚆", "난카이 난바역", [34.6625, 135.5017], "12:00 전후 라피트로 간사이공항 → 난바 (약 34분)", "l"], ["🏨", "시타딘 난바 오사카", [34.66206, 135.50626], "12:45 짐 보관 · 15:00 체크인·객실 낮잠", ""], ["🍣", "이치바즈시 난바점 (초밥)", [34.66627, 135.50181], "13:00 전후 점심 · 12:00 개점, 예약 불가 · 카드 가능(QR 불가) · 위치 근사", "l", "市場ずし 難波店"], ["📸", "도톤보리 글리코", [34.66907, 135.5013], "16:30 글리코 사진 (타코야키 간식 선택)", "r"], ["🥩", "리키마루 (야키니쿠)", [34.66664, 135.50337], "17:30 야키니쿠 무한리필 6명 · 예약 전 / 위치는 근처 지점 기준 근사", "l"], ["🛍️", "신사이바시·돈키호테", [34.67067, 135.50133], "19:00 체력 봐서 생략", "l"], ["🏨", "숙소", [34.66206, 135.50626], "20:30 복귀", ""]]}, "2": {"name": "Day 2 — 오사카성 + 우메다", "color": "#b388ff", "pts": [["🏨", "시타딘 출발", [34.66206, 135.50626], "09:00 택시 2대", ""], ["🏯", "오사카성 천수각", [34.68718, 135.5254], "09:30~11:30 오테몬 하차 · 천수각은 Day 3부터 휴관", ""], ["🍜", "난바 점심", [34.66616, 135.50027], "12:00 돈카츠·우동", "l"], ["🏨", "객실 낮잠", [34.66206, 135.50626], "13:00~15:00", ""], ["🛍️", "루쿠아·그랜드프론트", [34.70327, 135.49624], "15:00 쇼핑몰 두 곳만", "r"], ["🌆", "우메다 공중정원", [34.70529, 135.49053], "17:30 야경", "l"], ["🍲", "키소지 기타신치", [34.69768, 135.49644], "샤부샤부·스키야키 · 18:30 1순위 · 테이블 개인실 · 예약 전", "r"], ["🍲", "츠카다 KITTE", [34.70062, 135.494], "스키야키·샤부샤부 · 18:30 2순위 · 역 연결", "l"]]}, "3": {"name": "Day 3 — 온천 + 가이유칸", "color": "#4dd0e1", "pts": [["🏨", "시타딘 출발", [34.66206, 135.50626], "10:15 택시 2대", ""], ["♨️", "소라니와 온천", [34.67009, 135.46005], "11:00~12:45 어른 교대 입욕 · 관내 점심", "r"], ["🍴", "덴포잔 마켓플레이스", [34.65597, 135.4303], "13:15~15:15 유모차 낮잠 · 17:30 이른 저녁", "r"], ["🐠", "가이유칸", [34.65516, 135.42939], "15:30~17:30 (e티켓 시간 지정, 재입장 불가)", "l"], ["🏨", "숙소 복귀", [34.66206, 135.50626], "19:00 택시 2대", ""]]}, "4": {"name": "Day 4 — 난바 쇼핑 + 귀국", "color": "#81c784", "pts": [["🏨", "체크아웃·짐 보관", [34.66206, 135.50626], "09:30", ""], ["🛍️", "다카시마야", [34.66463, 135.5018], "10:00 선물·디저트", ""], ["🍣", "쿠라스시 파크스 (회전초밥)", [34.6612, 135.5023], "11:30 점심 · 웹 예약", "r"], ["🛍️", "난바파크스", [34.66168, 135.50208], "12:30 마지막 쇼핑 → 13:15 짐 찾기", "l"], ["🚆", "난카이 난바역", [34.6625, 135.5017], "14:00 라피트 출발", "l"], ["✈️", "간사이공항 T1", [34.43433, 135.2442], "체크인·출국", "r"]]}, "med": {"name": "🚑 아기 진료", "color": "#ef5350", "pts": [["🏥", "KN 난바 인터내셔널 클리닉", [34.66095, 135.4991], "06-6695-7807 · 한국어 통역 · 토 9~17 · 일·수 휴진 (위치 근사)", ""], ["🏥", "중앙급병진료소 (야간)", [34.67611, 135.485], "06-6534-0321 · 토 15시~, 일 17시~, 평일 22시~ 다음날 5:30", ""], ["🏥", "고도모 클리닉 기지마", [34.6967, 135.4859], "06-6131-9858 · 일 15~20시 · JR 후쿠시마역 (위치 근사)", ""]]}};
+const OVER=[["🏨", "시타딘 난바 오사카", "1", "시타딘 난바 오사카", "r"], ["🍣", "이치바즈시", "1", "이치바즈시 난바점 (초밥)", "l"], ["📸", "도톤보리·신사이바시", "1", "도톤보리 글리코", "l"], ["🏯", "오사카성", "2", "오사카성 천수각", ""], ["🌆", "우메다 공중정원", "2", "우메다 공중정원", "l"], ["🍲", "키소지 기타신치", "2", "키소지 기타신치", "r"], ["🐠", "가이유칸·덴포잔", "3", "가이유칸", ""], ["♨️", "소라니와 온천", "3", "소라니와 온천", ""], ["🍣", "쿠라스시·난바파크스", "4", "쿠라스시 파크스 (회전초밥)", "l"], ["✈️", "간사이공항", "1", "간사이공항 T1", "r"]];
+const KEY='AIzaSyABq13171OE3OOpZl9gzjnV8VB98CoGLEU';
+const sel=document.getElementById('sel');
+
+// ---- shared view model ----
+function view(v){
+  const marks=[],lines=[];
+  if(v==='all'){
+    Object.entries(DAYS).forEach(([k,d])=>{if(k!=='med')lines.push({c:d.color,pts:d.pts.filter(p=>!p[1].includes('대안')).map(p=>p[2]),o:.55});});
+    OVER.forEach(o=>{const p=DAYS[o[2]].pts.find(x=>x[1]===o[3]); if(p) marks.push({e:o[0],l:o[1],pos:p[2],c:DAYS[o[2]].color,day:DAYS[o[2]].name,name:p[1],note:p[3],side:o[4],no:'',q:p[5]||''});});
+  }else{
+    const d=DAYS[v],seen={};
+    if(v!=='med') lines.push({c:d.color,pts:d.pts.filter(p=>!p[1].includes('대안')).map(p=>p[2]),o:.8});
+    d.pts.forEach((p,i)=>{const key=p[2].join(); if(seen[key])return; seen[key]=1;
+      marks.push({e:p[0],l:p[1],pos:p[2],c:d.color,day:d.name,name:p[1],note:p[3],side:p[4]||'',no:v==='med'?'':String(i+1),q:p[5]||''});});
+  }
+  const bounds=(v==='all'?Object.entries(DAYS).filter(([k])=>k!=='med').flatMap(([k,d])=>d.pts.filter(p=>p[0]!=='✈️').map(p=>p[2])):DAYS[v].pts.map(p=>p[2]));
+  return {marks,lines,bounds};
+}
+function pinHTML(m){return '<div class="ic">'+m.e+(m.no?'<span class="no">'+m.no+'</span>':'')+'</div><div class="lb '+m.side+'">'+m.l+'</div>';}
+function popHTML(m){
+  const ll=m.q?encodeURIComponent(m.q):m.pos[0]+','+m.pos[1];
+  return '<div class="pop"><div class="d">'+m.day+'</div><div class="t">'+m.name+'</div><div>'+m.note+'</div>'+
+    '<a href="https://www.google.com/maps/dir/?api=1&destination='+ll+'&travelmode=transit" target="_blank" rel="noopener">길찾기</a>'+
+    '<a class="s" href="https://www.google.com/maps/search/?api=1&query='+ll+'" target="_blank" rel="noopener">구글 지도에서 보기</a></div>';
+}
+
+// ---- Google Maps renderer ----
+let mode='', gmap, gobjs=[], ginfo;
+const NIGHT=[{elementType:'geometry',stylers:[{color:'#1d2433'}]},{elementType:'labels.text.stroke',stylers:[{color:'#1d2433'}]},{elementType:'labels.text.fill',stylers:[{color:'#8a94a6'}]},
+ {featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'poi.park',elementType:'geometry',stylers:[{visibility:'on'},{color:'#1f3a2e'}]},
+ {featureType:'road',elementType:'geometry',stylers:[{color:'#3a4458'}]},{featureType:'road.highway',elementType:'geometry',stylers:[{color:'#566178'}]},
+ {featureType:'road',elementType:'labels.icon',stylers:[{visibility:'off'}]},{featureType:'transit.line',elementType:'geometry',stylers:[{color:'#4b5570'}]},
+ {featureType:'transit.station',elementType:'labels.text.fill',stylers:[{color:'#c9d1e0'}]},{featureType:'water',elementType:'geometry',stylers:[{color:'#0c1320'}]},
+ {featureType:'administrative',elementType:'geometry',stylers:[{visibility:'off'}]}];
+function initGoogle(){
+  if(mode) return; mode='google';
+  gmap=new google.maps.Map(document.getElementById('map'),{center:{lat:34.68,lng:135.48},zoom:13,styles:NIGHT,disableDefaultUI:true,zoomControl:true,
+    fullscreenControl:true,gestureHandling:'greedy',backgroundColor:'#0f1622',clickableIcons:false,language:'ko'});
+  ginfo=new google.maps.InfoWindow();
+  class Pin extends google.maps.OverlayView{
+    constructor(m){super();this.m=m;}
+    onAdd(){const d=document.createElement('div');d.className='pin';d.style.setProperty('--c',this.m.c);d.innerHTML=pinHTML(this.m);
+      if(this.m.e==='🏨')d.style.zIndex=10;
+      d.addEventListener('click',e=>{e.stopPropagation();ginfo.setContent(popHTML(this.m));ginfo.setPosition({lat:this.m.pos[0],lng:this.m.pos[1]});ginfo.setOptions({pixelOffset:new google.maps.Size(0,-20)});ginfo.open(gmap);});
+      this.d=d;this.getPanes().overlayMouseTarget.appendChild(d);}
+    draw(){const p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.m.pos[0],this.m.pos[1]));this.d.style.left=p.x+'px';this.d.style.top=p.y+'px';}
+    onRemove(){this.d.remove();}
+  }
+  window._Pin=Pin;
+  document.getElementById('src').textContent='Google 지도';
+  show(sel.value);
+}
+function showGoogle(v){
+  gobjs.forEach(o=>o.setMap(null)); gobjs=[]; ginfo.close();
+  const V=view(v);
+  V.lines.forEach(L=>{gobjs.push(new google.maps.Polyline({map:gmap,path:L.pts.map(p=>({lat:p[0],lng:p[1]})),strokeOpacity:0,
+    icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:L.o,strokeColor:L.c,strokeWeight:3,scale:3},offset:'0',repeat:'14px'}]}));});
+  V.marks.forEach(m=>{const p=new window._Pin(m);p.setMap(gmap);gobjs.push(p);});
+  const b=new google.maps.LatLngBounds(); V.bounds.forEach(p=>b.extend({lat:p[0],lng:p[1]}));
+  gmap.fitBounds(b,70); google.maps.event.addListenerOnce(gmap,'idle',()=>{if(gmap.getZoom()>16)gmap.setZoom(16);});
+}
+
+// ---- Leaflet (Esri) fallback ----
+let lmap,lgroup;
+function initLeaflet(){
+  if(mode==='leaflet') return; mode='leaflet';
+  const old=document.getElementById('map'); const n=old.cloneNode(false); old.replaceWith(n);
+  const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+  const s=document.createElement('script'); s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  s.onload=()=>{
+    lmap=L.map('map',{zoomControl:false,maxZoom:19}).setView([34.68,135.48],13);
+    L.control.zoom({position:'topright'}).addTo(lmap);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri',maxNativeZoom:16,maxZoom:19}).addTo(lmap);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,opacity:.55}).addTo(lmap);
+    document.getElementById('src').textContent='예비 지도 (Esri)';
+    show(sel.value);
+  };
+  document.head.appendChild(s);
+}
+function showLeaflet(v){
+  if(lgroup) lmap.removeLayer(lgroup); lgroup=L.layerGroup().addTo(lmap);
+  const V=view(v);
+  V.lines.forEach(Ln=>L.polyline(Ln.pts,{color:Ln.c,weight:3,opacity:Ln.o,dashArray:'6 6'}).addTo(lgroup));
+  V.marks.forEach(m=>{const icon=L.divIcon({className:'',iconSize:[0,0],html:'<div class="pin" style="--c:'+m.c+'">'+pinHTML(m)+'</div>'});
+    L.marker(m.pos,{icon,zIndexOffset:m.e==='🏨'?1000:0}).bindPopup(popHTML(m)).addTo(lgroup);});
+  lmap.fitBounds(V.bounds,{padding:[70,70],maxZoom:16});
+}
+
+function show(v){ if(mode==='google') showGoogle(v); else if(mode==='leaflet'&&lmap) showLeaflet(v); }
+sel.onchange=e=>show(e.target.value);
+const q=new URLSearchParams(location.search).get('day'); if(q&&DAYS[q]||q==='all') sel.value=q;
+
+window.gm_authFailure=()=>{mode='';initLeaflet();};   // key rejected (referrer/quota)
+const gs=document.createElement('script');
+gs.src='https://maps.googleapis.com/maps/api/js?key='+KEY+'&language=ko&region=JP&loading=async&callback=initGoogle';
+gs.async=true; gs.onerror=()=>initLeaflet(); document.head.appendChild(gs);
+setTimeout(()=>{if(!mode)initLeaflet();},8000);
+if(new URLSearchParams(location.search).get('fallback')) {mode='x';setTimeout(()=>{mode='';initLeaflet();},0);}
+</script></body></html>
